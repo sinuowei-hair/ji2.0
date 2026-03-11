@@ -3,492 +3,412 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>科学计算器</title>
+    <title>计算器2.0</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
         }
 
         body {
-            background-color: #f0f0f0;
+            background-color: #f5f5f7;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            padding: 10px;
+            padding: 15px;
         }
 
         /* 计算器容器 */
         .calculator {
             width: 100%;
-            max-width: 420px;
-            background-color: #121212;
-            border-radius: 24px;
-            padding: 20px;
-            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            background-color: #111111;
+            border-radius: 32px;
+            padding: 25px 20px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.4);
         }
 
-        /* 六行显示区域 */
+        /* 六行显示区域 - 核心还原 */
         .display {
-            background-color: #121212;
-            color: #ffffff;
-            padding: 20px 15px;
-            margin-bottom: 20px;
-            min-height: 200px;
+            color: #fff;
+            padding: 10px 20px 25px;
+            min-height: 220px;
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
             align-items: flex-end;
-            gap: 4px;
+            gap: 6px;
+            overflow: hidden;
         }
 
-        /* 六行显示文本 */
         .display-row {
             width: 100%;
             text-align: right;
-            font-size: 16px;
-            color: #a0a0a0;
-            height: 24px;
-            line-height: 24px;
+            font-size: 17px;
+            color: #999999;
+            height: 22px;
+            line-height: 22px;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
-        /* 当前输入/结果行（放大显示） */
+        /* 最后一行放大显示当前输入/结果 */
         .display-row.current {
-            font-size: 36px;
+            font-size: 42px;
             color: #ffffff;
-            height: 48px;
-            line-height: 48px;
-            font-weight: 300;
+            height: 55px;
+            line-height: 55px;
+            font-weight: 200;
+            letter-spacing: 1px;
         }
 
-        /* 按键区域容器 */
-        .buttons-container {
+        /* 按键区域 */
+        .buttons-wrap {
             position: relative;
         }
 
-        /* 基础按键区域 */
-        .basic-buttons {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-        }
-
-        /* 科学按键区域（默认隐藏） */
+        /* 科学按键区 - 默认隐藏 */
         .scientific-buttons {
             display: none;
             grid-template-columns: repeat(5, 1fr);
-            gap: 8px;
-            margin-bottom: 8px;
+            gap: 10px;
+            margin-bottom: 10px;
         }
 
-        /* 科学模式下显示科学按键 */
-        .scientific-mode .scientific-buttons {
+        /* 基础按键区 */
+        .basic-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        /* 科学模式激活：显示科学按键+调整基础按键布局 */
+        .sci-mode .scientific-buttons {
             display: grid;
         }
-
-        /* 科学模式下调整基础按键布局 */
-        .scientific-mode .basic-buttons {
-            grid-template-columns: repeat(4, 1fr);
+        .sci-mode .basic-buttons {
             margin-left: calc(100% / 5);
         }
 
         /* 通用按键样式 */
         .btn {
-            height: 60px;
-            border-radius: 16px;
+            height: 65px;
+            border-radius: 20px;
             border: none;
-            font-size: 20px;
+            font-size: 22px;
             cursor: pointer;
             display: flex;
             justify-content: center;
             align-items: center;
-            transition: all 0.1s ease;
-            color: #ffffff;
+            transition: all 0.08s ease;
+            color: #fff;
             background-color: #333333;
         }
 
-        /* 触摸反馈 */
+        /* 触摸反馈 - 仿原生计算器 */
         .btn:active {
-            opacity: 0.8;
-            transform: scale(0.96);
+            opacity: 0.7;
+            transform: scale(0.97);
         }
 
-        /* 按键颜色区分 */
+        /* 按键颜色区分 - 严格还原原图 */
         .btn-grey {
-            background-color: #555555;
-            color: #ffffff;
+            background-color: #666666;
         }
-
         .btn-orange {
-            background-color: #ff9500;
-            color: #ffffff;
+            background-color: #ff9f0a;
+            font-size: 26px;
         }
-
-        .btn-blue {
-            background-color: #007aff;
-            color: #ffffff;
+        .btn-light-grey {
+            background-color: #999999;
+            color: #111;
         }
-
-        .btn-dark {
-            background-color: #1c1c1c;
-            color: #ffffff;
-        }
-
-        /* 9点开关按键（科学模式切换） */
         .btn-dots {
-            position: relative;
-            font-size: 12px;
-            letter-spacing: 2px;
+            font-size: 14px;
+            letter-spacing: 4px;
+            padding-bottom: 5px;
         }
 
-        /* 0号按键占两列 */
+        /* 0号键占两列 */
         .btn-zero {
             grid-column: span 2;
+            padding-left: 25px;
+            justify-content: flex-start;
         }
 
-        /* 禁止长按选中文本 */
-        * {
-            -webkit-user-select: none;
-            user-select: none;
+        /* 适配小屏手机 */
+        @media (max-width: 375px) {
+            .btn {
+                height: 60px;
+                font-size: 20px;
+            }
+            .display-row.current {
+                font-size: 38px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="calculator" id="calculator">
-        <!-- 六行显示区域 -->
-        <div class="display" id="display">
-            <div class="display-row" id="row1"></div>
-            <div class="display-row" id="row2"></div>
-            <div class="display-row" id="row3"></div>
-            <div class="display-row" id="row4"></div>
-            <div class="display-row" id="row5"></div>
-            <div class="display-row current" id="currentRow">0</div>
+    <div class="calculator" id="calc">
+        <!-- 六行显示区域：前5行历史，最后1行当前输入/结果 -->
+        <div class="display">
+            <div class="display-row" id="r1"></div>
+            <div class="display-row" id="r2"></div>
+            <div class="display-row" id="r3"></div>
+            <div class="display-row" id="r4"></div>
+            <div class="display-row" id="r5"></div>
+            <div class="display-row current" id="curr">0</div>
         </div>
 
         <!-- 按键区域 -->
-        <div class="buttons-container">
-            <!-- 科学计算器按键（默认隐藏） -->
+        <div class="buttons-wrap">
+            <!-- 科学功能按键（9点开关控制） -->
             <div class="scientific-buttons">
-                <button class="btn btn-grey" data-key="sin">sin</button>
-                <button class="btn btn-grey" data-key="cos">cos</button>
-                <button class="btn btn-grey" data-key="tan">tan</button>
-                <button class="btn btn-grey" data-key="sinh">sinh</button>
-                <button class="btn btn-grey" data-key="cosh">cosh</button>
-                <button class="btn btn-grey" data-key="tanh">tanh</button>
-                <button class="btn btn-grey" data-key="ln">ln</button>
-                <button class="btn btn-grey" data-key="log10">log₁₀</button>
-                <button class="btn btn-grey" data-key="log2">log₂</button>
-                <button class="btn btn-grey" data-key="logy">logᵧ</button>
-                <button class="btn btn-grey" data-key="√">²√</button>
-                <button class="btn btn-grey" data-key="∛">³√</button>
-                <button class="btn btn-grey" data-key="x²">x²</button>
-                <button class="btn btn-grey" data-key="x³">x³</button>
-                <button class="btn btn-grey" data-key="x^">x^</button>
-                <button class="btn btn-grey" data-key="π">π</button>
-                <button class="btn btn-grey" data-key="e">e</button>
-                <button class="btn btn-grey" data-key="!">!</button>
-                <button class="btn btn-grey" data-key="Rand">Rand</button>
-                <button class="btn btn-grey" data-key=")">)</button>
+                <button class="btn btn-light-grey" data-key="sin">sin</button>
+                <button class="btn btn-light-grey" data-key="cos">cos</button>
+                <button class="btn btn-light-grey" data-key="tan">tan</button>
+                <button class="btn btn-light-grey" data-key="sinh">sinh</button>
+                <button class="btn btn-light-grey" data-key="cosh">cosh</button>
+                <button class="btn btn-light-grey" data-key="tanh">tanh</button>
+                <button class="btn btn-light-grey" data-key="ln">ln</button>
+                <button class="btn btn-light-grey" data-key="log10">log₁₀</button>
+                <button class="btn btn-light-grey" data-key="log2">log₂</button>
+                <button class="btn btn-light-grey" data-key=")">)</button>
+                <button class="btn btn-light-grey" data-key="√">√</button>
+                <button class="btn btn-light-grey" data-key="∛">∛</button>
+                <button class="btn btn-light-grey" data-key="x²">x²</button>
+                <button class="btn btn-light-grey" data-key="x³">x³</button>
+                <button class="btn btn-light-grey" data-key="x^">x^</button>
+                <button class="btn btn-light-grey" data-key="π">π</button>
+                <button class="btn btn-light-grey" data-key="e">e</button>
+                <button class="btn btn-light-grey" data-key="!">!</button>
+                <button class="btn btn-light-grey" data-key="Rand">Rand</button>
+                <button class="btn btn-light-grey" data-key="(">(</button>
             </div>
 
-            <!-- 基础按键区域 -->
+            <!-- 基础功能按键 -->
             <div class="basic-buttons">
-                <button class="btn btn-grey" data-key="AC">AC</button>
-                <button class="btn btn-grey" data-key="±">±</button>
-                <button class="btn btn-grey" data-key="%">%</button>
+                <button class="btn btn-light-grey" data-key="AC">AC</button>
+                <button class="btn btn-light-grey" data-key="±">±</button>
+                <button class="btn btn-light-grey" data-key="%">%</button>
                 <button class="btn btn-orange" data-key="÷">÷</button>
-                <button class="btn btn-dark" data-key="7">7</button>
-                <button class="btn btn-dark" data-key="8">8</button>
-                <button class="btn btn-dark" data-key="9">9</button>
+                <button class="btn btn-grey" data-key="7">7</button>
+                <button class="btn btn-grey" data-key="8">8</button>
+                <button class="btn btn-grey" data-key="9">9</button>
                 <button class="btn btn-orange" data-key="×">×</button>
-                <button class="btn btn-dark" data-key="4">4</button>
-                <button class="btn btn-dark" data-key="5">5</button>
-                <button class="btn btn-dark" data-key="6">6</button>
+                <button class="btn btn-grey" data-key="4">4</button>
+                <button class="btn btn-grey" data-key="5">5</button>
+                <button class="btn btn-grey" data-key="6">6</button>
                 <button class="btn btn-orange" data-key="-">-</button>
-                <button class="btn btn-dark" data-key="1">1</button>
-                <button class="btn btn-dark" data-key="2">2</button>
-                <button class="btn btn-dark" data-key="3">3</button>
+                <button class="btn btn-grey" data-key="1">1</button>
+                <button class="btn btn-grey" data-key="2">2</button>
+                <button class="btn btn-grey" data-key="3">3</button>
                 <button class="btn btn-orange" data-key="+">+</button>
-                <button class="btn btn-dark" data-key="0" class="btn-zero">0</button>
-                <button class="btn btn-dark" data-key=".">.</button>
-                <button class="btn btn-grey btn-dots" id="scientificToggle">∙∙∙</button>
+                <button class="btn btn-grey btn-zero" data-key="0">0</button>
+                <button class="btn btn-grey" data-key=".">.</button>
+                <button class="btn btn-grey btn-dots" id="sciToggle">∙∙∙</button>
                 <button class="btn btn-orange" data-key="=">=</button>
             </div>
         </div>
     </div>
 
     <script>
-        // DOM元素
-        const calculator = document.getElementById('calculator');
-        const scientificToggle = document.getElementById('scientificToggle');
-        const displayRows = {
-            row1: document.getElementById('row1'),
-            row2: document.getElementById('row2'),
-            row3: document.getElementById('row3'),
-            row4: document.getElementById('row4'),
-            row5: document.getElementById('row5'),
-            current: document.getElementById('currentRow')
-        };
+        // DOM元素获取
+        const calc = document.getElementById('calc');
+        const sciToggle = document.getElementById('sciToggle');
+        const rows = { r1:r1,r2:r2,r3:r3,r4:r4,r5:r5,curr:curr };
+        Object.keys(rows).forEach(k => rows[k] = document.getElementById(k));
 
-        // 计算器状态
-        let currentInput = '0';       // 当前输入
-        let calculationHistory = [];  // 计算历史（最多5条，对应前5行）
-        let lastOperator = '';        // 上一个运算符
-        let resetInput = false;       // 是否重置输入（计算后）
-        let scientificMode = false;   // 是否科学模式
+        // 计算器核心状态（初始化）
+        let currVal = '0';    // 当前输入值
+        let history = [];     // 计算历史（最多5条，对应前5行）
+        let expr = '';        // 完整计算表达式（用于精准计算）
+        let isNewCalc = true; // 是否为新计算（计算后重置输入）
+        let isSciMode = false;// 是否科学模式
 
-        // 科学计算辅助函数
-        // 阶乘计算
-        const factorial = (n) => {
-            if (n < 0 || !Number.isInteger(n)) return NaN;
-            if (n === 0 || n === 1) return 1;
-            let result = 1;
-            for (let i = 2; i <= n; i++) result *= i;
-            return result;
-        };
-
-        // 更新显示区域
-        const updateDisplay = () => {
-            // 更新当前行
-            displayRows.current.textContent = currentInput;
-            // 更新历史行（最多5行，倒序显示）
-            const history = [...calculationHistory].reverse();
-            displayRows.row1.textContent = history[4] || '';
-            displayRows.row2.textContent = history[3] || '';
-            displayRows.row3.textContent = history[2] || '';
-            displayRows.row4.textContent = history[1] || '';
-            displayRows.row5.textContent = history[0] || '';
-        };
-
-        // 重置计算器
-        const resetCalculator = () => {
-            currentInput = '0';
-            calculationHistory = [];
-            lastOperator = '';
-            resetInput = false;
-            updateDisplay();
-        };
-
-        // 处理按键点击
-        const handleKeyPress = (key) => {
-            // 基础功能
-            switch(key) {
-                // 清空
-                case 'AC':
-                    resetCalculator();
-                    break;
-
-                // 正负号
-                case '±':
-                    currentInput = currentInput.startsWith('-') 
-                        ? currentInput.slice(1) 
-                        : `-${currentInput}`;
-                    updateDisplay();
-                    break;
-
-                // 百分比
-                case '%':
-                    currentInput = (parseFloat(currentInput) / 100).toString();
-                    updateDisplay();
-                    break;
-
-                // 等号计算
-                case '=':
-                    if (!lastOperator || resetInput) break;
-                    
-                    // 构建完整表达式
-                    const fullExpression = `${calculationHistory[calculationHistory.length - 1]} ${lastOperator} ${currentInput}`;
-                    let result;
-
-                    try {
-                        // 替换运算符为JS可识别的符号
-                        const jsExpression = fullExpression
-                            .replace(/×/g, '*')
-                            .replace(/÷/g, '/')
-                            .replace(/π/g, Math.PI)
-                            .replace(/e/g, Math.E);
-                        
-                        // 执行计算
-                        result = eval(jsExpression);
-                        // 处理小数格式
-                        result = Number.isInteger(result) ? result : result.toFixed(6).replace(/\.?0*$/, '');
-                        
-                        // 更新历史和当前输入
-                        calculationHistory.push(`${fullExpression} = ${result}`);
-                        // 最多保留5条历史
-                        if (calculationHistory.length > 5) calculationHistory.shift();
-                        currentInput = result.toString();
-                        resetInput = true;
-                    } catch (error) {
-                        currentInput = '错误';
-                        setTimeout(() => {
-                            currentInput = '0';
-                            calculationHistory = [];
-                        }, 1500);
-                    }
-                    updateDisplay();
-                    break;
-
-                // 数字和小数点
-                case '0':
-                case '1':
-                case '2':
-                case '3':
-                case '4':
-                case '5':
-                case '6':
-                case '7':
-                case '8':
-                case '9':
-                case '.':
-                    if (resetInput) {
-                        currentInput = key === '.' ? '0.' : key;
-                        resetInput = false;
-                    } else {
-                        // 防止多个小数点
-                        if (key === '.' && currentInput.includes('.')) break;
-                        // 防止开头多个0
-                        if (currentInput === '0' && key !== '.') currentInput = key;
-                        else currentInput += key;
-                    }
-                    updateDisplay();
-                    break;
-
-                // 运算符
-                case '+':
-                case '-':
-                case '×':
-                case '÷':
-                    if (resetInput) {
-                        // 计算后直接输入运算符，以当前结果为基数
-                        calculationHistory.push(currentInput);
-                        lastOperator = key;
-                        resetInput = false;
-                    } else if (lastOperator) {
-                        // 替换上一个运算符
-                        lastOperator = key;
-                    } else {
-                        // 首次输入运算符
-                        calculationHistory.push(currentInput);
-                        lastOperator = key;
-                        resetInput = true;
-                    }
-                    updateDisplay();
-                    break;
-
-                // 科学计算功能
-                case 'π':
-                    currentInput = Math.PI.toFixed(6);
-                    updateDisplay();
-                    break;
-
-                case 'e':
-                    currentInput = Math.E.toFixed(6);
-                    updateDisplay();
-                    break;
-
-                case '√':
-                    const sqrtVal = Math.sqrt(parseFloat(currentInput));
-                    currentInput = Number.isInteger(sqrtVal) ? sqrtVal.toString() : sqrtVal.toFixed(6);
-                    updateDisplay();
-                    break;
-
-                case '∛':
-                    const cbrtVal = Math.cbrt(parseFloat(currentInput));
-                    currentInput = Number.isInteger(cbrtVal) ? cbrtVal.toString() : cbrtVal.toFixed(6);
-                    updateDisplay();
-                    break;
-
-                case 'x²':
-                    const squareVal = Math.pow(parseFloat(currentInput), 2);
-                    currentInput = Number.isInteger(squareVal) ? squareVal.toString() : squareVal.toFixed(6);
-                    updateDisplay();
-                    break;
-
-                case 'x³':
-                    const cubeVal = Math.pow(parseFloat(currentInput), 3);
-                    currentInput = Number.isInteger(cubeVal) ? cubeVal.toString() : cubeVal.toFixed(6);
-                    updateDisplay();
-                    break;
-
-                case '!':
-                    const factVal = factorial(parseInt(currentInput));
-                    currentInput = isNaN(factVal) ? '错误' : factVal.toString();
-                    updateDisplay();
-                    break;
-
-                case 'Rand':
-                    currentInput = Math.random().toFixed(6);
-                    updateDisplay();
-                    break;
-
-                case 'sin':
-                    const sinVal = Math.sin(parseFloat(currentInput) * Math.PI / 180); // 角度转弧度
-                    currentInput = sinVal.toFixed(6);
-                    updateDisplay();
-                    break;
-
-                case 'cos':
-                    const cosVal = Math.cos(parseFloat(currentInput) * Math.PI / 180);
-                    currentInput = cosVal.toFixed(6);
-                    updateDisplay();
-                    break;
-
-                case 'tan':
-                    const tanVal = Math.tan(parseFloat(currentInput) * Math.PI / 180);
-                    currentInput = tanVal.toFixed(6);
-                    updateDisplay();
-                    break;
-
-                case 'ln':
-                    const lnVal = Math.log(parseFloat(currentInput));
-                    currentInput = lnVal.toFixed(6);
-                    updateDisplay();
-                    break;
-
-                case 'log10':
-                    const log10Val = Math.log10(parseFloat(currentInput));
-                    currentInput = log10Val.toFixed(6);
-                    updateDisplay();
-                    break;
-                
-                // 其他科学功能可按需扩展
-                default:
-                    break;
+        // 🔧 修复核心：科学计算工具函数（精准无错）
+        const tools = {
+            // 阶乘（仅正整数）
+            fact: n => { if(n<0||!Number.isInteger(n)) return NaN; let res=1; for(let i=2;i<=n;i++)res*=i; return res; },
+            // 角度转弧度（三角函数专用）
+            toRad: deg => deg * Math.PI / 180,
+            // 格式化结果（去除末尾多余0，避免小数混乱）
+            fmt: num => {
+                if (Number.isInteger(num)) return num.toString();
+                return num.toFixed(8).replace(/\.?0*$/, '').replace(/\.$/, '');
             }
         };
 
-        // 绑定按键点击事件
+        // 📌 修复核心：更新显示（六行同步，历史不丢失）
+        const updateDisplay = () => {
+            // 更新当前行
+            rows.curr.textContent = currVal;
+            // 倒序更新历史行（最多5条）
+            const h = [...history].reverse();
+            rows.r1.textContent = h[4] || '';
+            rows.r2.textContent = h[3] || '';
+            rows.r3.textContent = h[2] || '';
+            rows.r4.textContent = h[1] || '';
+            rows.r5.textContent = h[0] || '';
+        };
+
+        // 📌 修复核心：处理完整表达式（避免运算优先级错误）
+        const calcExpr = () => {
+            if (!expr) return;
+            try {
+                // 替换为JS可识别的运算符/常量
+                let jsExpr = expr.replace(/×/g, '*').replace(/÷/g, '/')
+                                 .replace(/π/g, Math.PI).replace(/e/g, Math.E);
+                // 执行计算（精准求值）
+                let res = eval(jsExpr);
+                res = isNaN(res) || !isFinite(res) ? '错误' : tools.fmt(res);
+                // 记录历史（表达式+结果）
+                history.push(`${expr} = ${res}`);
+                // 最多保留5条历史，超出自动删除最早的
+                if (history.length > 5) history.shift();
+                // 重置状态，结果作为下一次计算的初始值
+                currVal = res;
+                expr = res;
+                isNewCalc = true;
+            } catch (e) {
+                currVal = '错误';
+                // 2秒后重置错误状态
+                setTimeout(() => { currVal='0'; expr=''; updateDisplay(); }, 2000);
+            }
+        };
+
+        // 📌 修复核心：按键处理逻辑（禁止连续运算符、精准输入）
+        const handleKey = (k) => {
+            // 清空所有（AC）
+            if (k === 'AC') {
+                currVal = '0';
+                expr = '';
+                history = [];
+                isNewCalc = true;
+                updateDisplay();
+                return;
+            }
+
+            // 计算错误时，点击任意键重置
+            if (currVal === '错误') {
+                currVal = '0';
+                expr = '';
+                isNewCalc = true;
+            }
+
+            // 数字/小数点
+            if (/[0-9.]/.test(k)) {
+                if (isNewCalc) { // 新计算：重置输入
+                    currVal = k === '.' ? '0.' : k;
+                    isNewCalc = false;
+                } else {
+                    // 禁止多个小数点
+                    if (k === '.' && currVal.includes('.')) return;
+                    // 禁止开头0（如012→12）
+                    currVal = currVal === '0' && k !== '.' ? k : currVal + k;
+                }
+                updateDisplay();
+                return;
+            }
+
+            // 运算符（+、-、×、÷）
+            if (/[\+\-\×÷]/.test(k)) {
+                // 新计算/上一个是结果：将当前值加入表达式
+                if (isNewCalc) {
+                    expr = currVal;
+                    isNewCalc = false;
+                } else {
+                    // 修复：禁止连续输入运算符（如1++2、1×÷2）
+                    const lastChar = expr.slice(-1);
+                    if (/[\+\-\×÷]/.test(lastChar)) return;
+                    expr += currVal;
+                }
+                expr += k;
+                isNewCalc = true;
+                updateDisplay();
+                return;
+            }
+
+            // 等号（计算核心）
+            if (k === '=') {
+                // 修复：避免空表达式/末尾是运算符时计算
+                if (!expr || /[\+\-\×÷]/.test(expr.slice(-1))) return;
+                expr += currVal;
+                calcExpr();
+                updateDisplay();
+                return;
+            }
+
+            // 基础功能：正负号、百分比
+            if (k === '±') {
+                currVal = currVal.startsWith('-') ? currVal.slice(1) : '-' + currVal;
+                updateDisplay();
+                return;
+            }
+            if (k === '%') {
+                currVal = tools.fmt(parseFloat(currVal) / 100);
+                updateDisplay();
+                return;
+            }
+
+            // 🧮 科学功能（精准计算，修复原逻辑漏洞）
+            const num = parseFloat(currVal);
+            if (isNaN(num)) return;
+            switch(k) {
+                case 'π': currVal = tools.fmt(Math.PI); break;
+                case 'e': currVal = tools.fmt(Math.E); break;
+                case '√': currVal = tools.fmt(Math.sqrt(num)); break;
+                case '∛': currVal = tools.fmt(Math.cbrt(num)); break;
+                case 'x²': currVal = tools.fmt(Math.pow(num,2)); break;
+                case 'x³': currVal = tools.fmt(Math.pow(num,3)); break;
+                case '!': currVal = tools.fmt(tools.fact(num)) || '错误'; break;
+                case 'Rand': currVal = tools.fmt(Math.random()); break;
+                case 'sin': currVal = tools.fmt(Math.sin(tools.toRad(num))); break;
+                case 'cos': currVal = tools.fmt(Math.cos(tools.toRad(num))); break;
+                case 'tan': currVal = tools.fmt(Math.tan(tools.toRad(num))); break;
+                case 'ln': currVal = num>0 ? tools.fmt(Math.log(num)) : '错误'; break;
+                case 'log10': currVal = num>0 ? tools.fmt(Math.log10(num)) : '错误'; break;
+                case 'log2': currVal = num>0 ? tools.fmt(Math.log2(num)) : '错误'; break;
+                case '(': case ')': // 括号
+                    currVal = k;
+                    isNewCalc = false;
+                    break;
+                // 双曲函数
+                case 'sinh': currVal = tools.fmt(Math.sinh(num)); break;
+                case 'cosh': currVal = tools.fmt(Math.cosh(num)); break;
+                case 'tanh': currVal = tools.fmt(Math.tanh(num)); break;
+                case 'x^': // 幂运算
+                    expr += currVal + '**';
+                    currVal = '';
+                    isNewCalc = true;
+                    break;
+            }
+            updateDisplay();
+        };
+
+        // 绑定按键点击事件（基础+科学）
         document.querySelectorAll('.btn[data-key]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const key = btn.getAttribute('data-key');
-                handleKeyPress(key);
+            btn.addEventListener('click', () => handleKey(btn.dataset.key));
+            // 移动端触摸优化（防止默认行为）
+            btn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                btn.click();
             });
         });
 
-        // 科学模式切换（9点按键）
-        scientificToggle.addEventListener('click', () => {
-            scientificMode = !scientificMode;
-            calculator.classList.toggle('scientific-mode', scientificMode);
-            // 切换时更新显示
-            updateDisplay();
+        // 9点按键：科学/基础模式切换
+        sciToggle.addEventListener('click', () => {
+            isSciMode = !isSciMode;
+            calc.classList.toggle('sci-mode', isSciMode);
         });
 
-        // 初始化
-        resetCalculator();
-
-        // 移动端触摸优化
-        document.addEventListener('touchstart', (e) => {
-            if (e.target.classList.contains('btn')) {
-                e.preventDefault();
-                e.target.click();
-            }
-        });
+        // 初始化显示
+        updateDisplay();
     </script>
 </body>
 </html>
