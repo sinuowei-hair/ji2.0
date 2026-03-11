@@ -9,378 +9,206 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: sans-serif;
             -webkit-user-select: none;
             user-select: none;
         }
 
         body {
-            background-color: #f5f5f7;
+            background: #f5f5f7;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            padding: 15px;
+            padding: 10px;
         }
 
         .calculator {
             width: 100%;
             max-width: 400px;
-            background-color: #111111;
-            border-radius: 32px;
+            background: #111;
+            border-radius: 30px;
             padding: 25px 20px;
-            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.4);
         }
 
         .display {
             color: #fff;
-            padding: 10px 20px 25px;
-            min-height: 220px;
+            padding: 10px 10px 30px;
+            min-height: 200px;
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
             align-items: flex-end;
-            gap: 6px;
-            overflow: hidden;
+            gap: 4px;
         }
 
         .display-row {
-            width: 100%;
-            text-align: right;
-            font-size: 17px;
-            color: #999999;
+            font-size: 16px;
+            color: #999;
             height: 22px;
-            line-height: 22px;
         }
 
         .display-row.current {
-            font-size: 42px;
-            color: #ffffff;
-            height: 55px;
-            line-height: 55px;
-            font-weight: 200;
+            font-size: 40px;
+            color: #fff;
+            height: 50px;
         }
 
-        .buttons-wrap {
-            position: relative;
-        }
-
-        .scientific-buttons {
-            display: none;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-
-        .basic-buttons {
+        .buttons {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 10px;
         }
 
-        .sci-mode .scientific-buttons {
-            display: grid;
-        }
-
-        .sci-mode .basic-buttons {
-            margin-left: calc(100% / 5);
-        }
-
         .btn {
-            height: 62px;
-            border-radius: 18px;
+            height: 60px;
+            border-radius: 16px;
             border: none;
             font-size: 22px;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: all 0.08s ease;
             color: #fff;
-            background-color: #333;
+            background: #333;
         }
 
         .btn:active {
             opacity: 0.7;
-            transform: scale(0.97);
-        }
-
-        .btn-grey {
-            background-color: #666;
-        }
-
-        .btn-orange {
-            background-color: #ff9f0a;
-            font-size: 26px;
         }
 
         .btn-light {
-            background-color: #a0a0a0;
+            background: #a0a0a0;
             color: #000;
         }
 
-        .btn-dots {
-            font-size: 14px;
-            letter-spacing: 3px;
+        .btn-orange {
+            background: #ff9f0a;
+            font-size: 24px;
         }
 
         .btn-zero {
             grid-column: span 2;
+            text-align: left;
             padding-left: 25px;
-            justify-content: flex-start;
         }
     </style>
 </head>
 <body>
 
-<div class="calculator" id="calc">
+<div class="calculator">
     <div class="display">
-        <div class="display-row" id="r1"></div>
-        <div class="display-row" id="r2"></div>
-        <div class="display-row" id="r3"></div>
-        <div class="display-row" id="r4"></div>
-        <div class="display-row" id="r5"></div>
-        <div class="display-row current" id="curr">0</div>
+        <div class="display-row" id="row1"></div>
+        <div class="display-row" id="row2"></div>
+        <div class="display-row" id="row3"></div>
+        <div class="display-row" id="row4"></div>
+        <div class="display-row" id="row5"></div>
+        <div class="display-row current" id="result">0</div>
     </div>
 
-    <div class="buttons-wrap">
-        <div class="scientific-buttons">
-            <button class="btn btn-light" data-key="sin">sin</button>
-            <button class="btn btn-light" data-key="cos">cos</button>
-            <button class="btn btn-light" data-key="tan">tan</button>
-            <button class="btn btn-light" data-key="ln">ln</button>
-            <button class="btn btn-light" data-key="log10">log</button>
+    <div class="buttons">
+        <button class="btn btn-light" onclick="clearAll()">AC</button>
+        <button class="btn btn-light" onclick="toggleSign()">±</button>
+        <button class="btn btn-light" onclick="percent()">%</button>
+        <button class="btn btn-orange" onclick="setOp('/')">÷</button>
 
-            <button class="btn btn-light" data-key="sinh">sinh</button>
-            <button class="btn btn-light" data-key="cosh">cosh</button>
-            <button class="btn btn-light" data-key="tanh">tanh</button>
-            <button class="btn btn-light" data-key="√">√</button>
-            <button class="btn btn-light" data-key="x²">x²</button>
+        <button class="btn" onclick="input('7')">7</button>
+        <button class="btn" onclick="input('8')">8</button>
+        <button class="btn" onclick="input('9')">9</button>
+        <button class="btn btn-orange" onclick="setOp('*')">×</button>
 
-            <button class="btn btn-light" data-key="π">π</button>
-            <button class="btn btn-light" data-key="e">e</button>
-            <button class="btn btn-light" data-key="Rand">Rand</button>
-            <button class="btn btn-light" data-key="x³">x³</button>
-            <button class="btn btn-light" data-key="!">!</button>
+        <button class="btn" onclick="input('4')">4</button>
+        <button class="btn" onclick="input('5')">5</button>
+        <button class="btn" onclick="input('6')">6</button>
+        <button class="btn btn-orange" onclick="setOp('-')">-</button>
 
-            <button class="btn btn-light" data-key="(">(</button>
-            <button class="btn btn-light" data-key=")">)</button>
-            <button class="btn btn-light" data-key="∛">∛</button>
-            <button class="btn btn-light" data-key="x^">x^</button>
-            <button class="btn btn-light" data-key="log2">log₂</button>
-        </div>
+        <button class="btn" onclick="input('1')">1</button>
+        <button class="btn" onclick="input('2')">2</button>
+        <button class="btn" onclick="input('3')">3</button>
+        <button class="btn btn-orange" onclick="setOp('+')">+</button>
 
-        <div class="basic-buttons">
-            <button class="btn btn-light" data-key="AC">AC</button>
-            <button class="btn btn-light" data-key="±">±</button>
-            <button class="btn btn-light" data-key="%">%</button>
-            <button class="btn btn-orange" data-key="÷">÷</button>
-
-            <button class="btn btn-grey" data-key="7">7</button>
-            <button class="btn btn-grey" data-key="8">8</button>
-            <button class="btn btn-grey" data-key="9">9</button>
-            <button class="btn btn-orange" data-key="×">×</button>
-
-            <button class="btn btn-grey" data-key="4">4</button>
-            <button class="btn btn-grey" data-key="5">5</button>
-            <button class="btn btn-grey" data-key="6">6</button>
-            <button class="btn btn-orange" data-key="-">-</button>
-
-            <button class="btn btn-grey" data-key="1">1</button>
-            <button class="btn btn-grey" data-key="2">2</button>
-            <button class="btn btn-grey" data-key="3">3</button>
-            <button class="btn btn-orange" data-key="+">+</button>
-
-            <button class="btn btn-grey btn-zero" data-key="0">0</button>
-            <button class="btn btn-grey" data-key=".">.</button>
-            <button class="btn btn-light" data-key="←">←</button>
-            <button class="btn btn-orange" data-key="=">=</button>
-
-            <button class="btn btn-grey btn-dots" id="sciToggle" style="position:absolute; left:0; top:0; width:62px; height:62px; display:none;">∙∙∙</button>
-        </div>
+        <button class="btn btn-zero" onclick="input('0')">0</button>
+        <button class="btn" onclick="input('.')">.</button>
+        <button class="btn btn-light" onclick="backspace()">←</button>
+        <button class="btn btn-orange" onclick="calculate()">=</button>
     </div>
 </div>
 
 <script>
-const calc = document.getElementById('calc');
-const sciToggle = document.createElement('button');
-sciToggle.className = 'btn btn-grey btn-dots';
-sciToggle.textContent = '∙∙∙';
-sciToggle.style.cssText = 'position:absolute; right:calc(25% + 10px); bottom:0; width:62px; height:62px; border-radius:18px;';
-document.querySelector('.buttons-wrap').appendChild(sciToggle);
-
-const rows = {
-    r1: document.getElementById('r1'),
-    r2: document.getElementById('r2'),
-    r3: document.getElementById('r3'),
-    r4: document.getElementById('r4'),
-    r5: document.getElementById('r5'),
-    curr: document.getElementById('curr')
-};
-
-let currVal = '0';
+let current = '0';
+let formula = '';
+let lastOp = '';
 let history = [];
-let expr = '';
-let isNewCalc = true;
-let isSciMode = false;
 
-const tools = {
-    fact: n => {
-        if (n < 0 || !Number.isInteger(n)) return NaN;
-        let res = 1;
-        for (let i = 2; i <= n; i++) res *= i;
-        return res;
-    },
-    toRad: deg => deg * Math.PI / 180,
-    fmt: num => {
-        if (Number.isInteger(num)) return num.toString();
-        return num.toFixed(6).replace(/\.?0*$/, '');
-    }
-};
-
-function updateDisplay() {
-    rows.curr.textContent = currVal;
-    const h = [...history].reverse();
-    rows.r1.textContent = h[4] || '';
-    rows.r2.textContent = h[3] || '';
-    rows.r3.textContent = h[2] || '';
-    rows.r4.textContent = h[1] || '';
-    rows.r5.textContent = h[0] || '';
+function update() {
+    document.getElementById('result').innerText = current;
+    let h = [...history].reverse();
+    document.getElementById('row1').innerText = h[4] || '';
+    document.getElementById('row2').innerText = h[3] || '';
+    document.getElementById('row3').innerText = h[2] || '';
+    document.getElementById('row4').innerText = h[1] || '';
+    document.getElementById('row5').innerText = h[0] || '';
 }
 
-function calcExpr() {
-    if (!expr) return;
+function input(n) {
+    if (current === '0' || current === '错误') current = '';
+    current += n;
+    update();
+}
+
+function setOp(op) {
+    if (current === '错误') return;
+    if (lastOp) return;
+    formula = current;
+    lastOp = op;
+    current = '0';
+    update();
+}
+
+function calculate() {
+    if (!lastOp) return;
     try {
-        let jsExpr = expr.replace(/×/g, '*').replace(/÷/g, '/')
-                         .replace(/π/g, Math.PI).replace(/e/g, Math.E);
-        let res = eval(jsExpr);
-        res = isNaN(res) || !isFinite(res) ? '错误' : tools.fmt(res);
-        history.push(`${expr} = ${res}`);
+        let exp = formula + lastOp + current;
+        let res = eval(exp);
+        history.push(exp + ' = ' + res);
         if (history.length > 5) history.shift();
-        currVal = res;
-        expr = res;
-        isNewCalc = true;
+        current = res.toString();
     } catch (e) {
-        currVal = '错误';
-        setTimeout(() => { currVal = '0'; expr = ''; updateDisplay(); }, 2000);
+        current = '错误';
     }
+    formula = '';
+    lastOp = '';
+    update();
 }
 
-function handleKey(k) {
-    if (k === 'AC') {
-        currVal = '0';
-        expr = '';
-        history = [];
-        isNewCalc = true;
-        updateDisplay();
-        return;
-    }
-
-    if (k === '←') {
-        if (currVal === '错误') {
-            currVal = '0';
-        } else if (currVal.length > 1) {
-            currVal = currVal.slice(0, -1);
-        } else {
-            currVal = '0';
-        }
-        updateDisplay();
-        return;
-    }
-
-    if (currVal === '错误') {
-        currVal = '0';
-        expr = '';
-        isNewCalc = true;
-    }
-
-    if (/[0-9.]/.test(k)) {
-        if (isNewCalc) {
-            currVal = k === '.' ? '0.' : k;
-            isNewCalc = false;
-        } else {
-            if (k === '.' && currVal.includes('.')) return;
-            currVal = currVal === '0' && k !== '.' ? k : currVal + k;
-        }
-        updateDisplay();
-        return;
-    }
-
-    if (k === '+' || k === '-' || k === '×' || k === '÷') {
-        if (isNewCalc) {
-            expr = currVal;
-            isNewCalc = false;
-        } else {
-            const last = expr.slice(-1);
-            if (last === '+' || last === '-' || last === '×' || last === '÷') return;
-            expr += currVal;
-        }
-        expr += k;
-        isNewCalc = true;
-        updateDisplay();
-        return;
-    }
-
-    if (k === '=') {
-        if (!expr) return;
-        const last = expr.slice(-1);
-        if (last === '+' || last === '-' || last === '×' || last === '÷') return;
-        expr += currVal;
-        calcExpr();
-        updateDisplay();
-        return;
-    }
-
-    if (k === '±') {
-        currVal = currVal.startsWith('-') ? currVal.slice(1) : '-' + currVal;
-        updateDisplay();
-        return;
-    }
-
-    if (k === '%') {
-        currVal = tools.fmt(parseFloat(currVal) / 100);
-        updateDisplay();
-        return;
-    }
-
-    const num = parseFloat(currVal);
-    if (isNaN(num)) return;
-
-    switch (k) {
-        case 'π': currVal = tools.fmt(Math.PI); break;
-        case 'e': currVal = tools.fmt(Math.E); break;
-        case '√': currVal = tools.fmt(Math.sqrt(num)); break;
-        case '∛': currVal = tools.fmt(Math.cbrt(num)); break;
-        case 'x²': currVal = tools.fmt(num * num); break;
-        case 'x³': currVal = tools.fmt(num ** 3); break;
-        case '!': currVal = tools.fmt(tools.fact(num)) || '错误'; break;
-        case 'Rand': currVal = tools.fmt(Math.random()); break;
-        case 'sin': currVal = tools.fmt(Math.sin(tools.toRad(num))); break;
-        case 'cos': currVal = tools.fmt(Math.cos(tools.toRad(num))); break;
-        case 'tan': currVal = tools.fmt(Math.tan(tools.toRad(num))); break;
-        case 'ln': currVal = num > 0 ? tools.fmt(Math.log(num)) : '错误'; break;
-        case 'log10': currVal = num > 0 ? tools.fmt(Math.log10(num)) : '错误'; break;
-        case 'log2': currVal = num > 0 ? tools.fmt(Math.log2(num)) : '错误'; break;
-        case 'sinh': currVal = tools.fmt(Math.sinh(num)); break;
-        case 'cosh': currVal = tools.fmt(Math.cosh(num)); break;
-        case 'tanh': currVal = tools.fmt(Math.tanh(num)); break;
-        case 'x^': expr += currVal + '**'; currVal = ''; isNewCalc = true; break;
-        case '(': case ')': currVal = k; isNewCalc = false; break;
-    }
-    updateDisplay();
+function clearAll() {
+    current = '0';
+    formula = '';
+    lastOp = '';
+    history = [];
+    update();
 }
 
-document.querySelectorAll('.btn[data-key]').forEach(btn => {
-    btn.addEventListener('click', () => handleKey(btn.dataset.key));
-    btn.addEventListener('touchstart', e => { e.preventDefault(); btn.click(); });
-});
+function backspace() {
+    if (current.length > 1) {
+        current = current.slice(0, -1);
+    } else {
+        current = '0';
+    }
+    update();
+}
 
-sciToggle.addEventListener('click', () => {
-    isSciMode = !isSciMode;
-    calc.classList.toggle('sci-mode', isSciMode);
-});
+function toggleSign() {
+    if (current.startsWith('-')) {
+        current = current.substring(1);
+    } else {
+        current = '-' + current;
+    }
+    update();
+}
 
-updateDisplay();
+function percent() {
+    current = (parseFloat(current) / 100).toString();
+    update();
+}
+
+update();
 </script>
 </body>
 </html>
